@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucid — Understand Your Biology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F5F0;
+    --white: #FDFCFA;
+    --dark: #0A0A0F;
+    --navy: #0C1B35;
+    --navy-light: #162847;
+    --gold: #B5812E;
+    --gold-light: #D4A854;
+    --olive: #3D4A2E;
+    --olive-mid: #5A6B45;
+    --border: rgba(12,27,53,0.09);
+    --border-light: rgba(12,27,53,0.05);
+    --text-muted: #6B7280;
+    --text-body: #2A2A35;
+    --helpful: #2D5A3D;
+    --helpful-bg: #EEF5F1;
+    --caution: #7A5A1E;
+    --caution-bg: #FBF4E8;
+    --inhibits: #6B2828;
+    --inhibits-bg: #F9EDED;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--cream); color:var(--dark); font-family:'DM Sans',sans-serif; font-weight:300; line-height:1.65; overflow-x:hidden; }
+  body::before { content:''; position:fixed; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--navy) 0%,var(--gold) 45%,var(--olive-mid) 100%); z-index:300; }
+
+  nav { position:fixed; top:2px; left:0; right:0; z-index:200; display:flex; justify-content:space-between; align-items:center; padding:18px 56px; background:rgba(247,245,240,0.96); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); }
+  .logo { font-family:'Cormorant Garamond',serif; font-size:1.65rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--navy); }
+  .logo span { color:var(--gold); }
+  .logo-sub { font-size:0.6rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-muted); font-weight:400; display:block; margin-top:-4px; font-family:'DM Sans',sans-serif; }
+  .nav-links { display:flex; gap:40px; list-style:none; align-items:center; }
+  .nav-links a { text-decoration:none; color:var(--text-body); font-size:0.75rem; font-weight:400; letter-spacing:0.08em; text-transform:uppercase; transition:color 0.2s; }
+  .nav-links a:hover { color:var(--navy); }
+  .nav-cta { background:var(--navy); color:var(--cream) !important; padding:9px 22px; border-radius:2px; transition:background 0.2s; }
+  .nav-cta:hover { background:var(--gold) !important; }
+
+  .hero { min-height:100vh; display:grid; grid-template-columns:1fr 1fr; align-items:center; padding:130px 56px 80px; gap:80px; position:relative; overflow:hidden; }
+  .hero::after { content:''; position:absolute; top:0; right:0; bottom:0; left:50%; background:linear-gradient(135deg,rgba(181,129,46,0.04) 0%,rgba(61,74,46,0.06) 100%); pointer-events:none; }
+  .hero-eyebrow { font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-muted); font-weight:500; margin-bottom:22px; display:flex; align-items:center; gap:14px; }
+  .hero-eyebrow::before { content:''; width:28px; height:1px; background:var(--gold); display:block; }
+  .hero h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(2.8rem,4.5vw,4.4rem); line-height:1.07; margin-bottom:24px; color:var(--navy); font-weight:600; }
+  .hero h1 em { font-style:italic; color:var(--gold); font-weight:400; }
+  .hero-sub { font-size:1.05rem; color:var(--text-muted); max-width:440px; margin-bottom:40px; line-height:1.75; }
+  .hero-disclaimer { font-size:0.72rem; color:var(--text-muted); font-style:italic; margin-top:18px; padding-top:18px; border-top:1px solid var(--border); max-width:440px; line-height:1.6; }
+  .btn-primary { display:inline-block; background:var(--navy); color:var(--cream); padding:15px 38px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; font-size:0.72rem; border-radius:2px; transition:all 0.25s; cursor:pointer; border:none; box-shadow:0 4px 20px rgba(12,27,53,0.18); }
+  .btn-primary:hover { background:var(--gold); color:white; box-shadow:0 8px 28px rgba(181,129,46,0.3); transform:translateY(-1px); }
+
+  .hero-visual { display:flex; align-items:center; justify-content:center; position:relative; z-index:1; }
+  .hero-card { background:var(--white); border-radius:3px; padding:32px; max-width:380px; width:100%; box-shadow:0 32px 80px rgba(12,27,53,0.13),0 2px 8px rgba(12,27,53,0.06); border-top:2px solid var(--gold); animation:floatCard 7s ease-in-out infinite; }
+  @keyframes floatCard { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .hero-card-label { font-size:0.62rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-muted); font-weight:500; margin-bottom:14px; }
+  .hero-card h3 { font-family:'Cormorant Garamond',serif; font-size:1.3rem; color:var(--navy); margin-bottom:18px; font-weight:600; line-height:1.25; }
+  .hero-signal-row { display:flex; flex-direction:column; gap:8px; }
+  .hero-signal { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-radius:2px; }
+  .hero-signal.pos { background:var(--helpful-bg); }
+  .hero-signal.neg { background:var(--inhibits-bg); }
+  .hero-signal.cau { background:var(--caution-bg); }
+  .hero-signal-name { font-size:0.82rem; font-weight:500; }
+  .hero-signal.pos .hero-signal-name { color:var(--helpful); }
+  .hero-signal.neg .hero-signal-name { color:var(--inhibits); }
+  .hero-signal.cau .hero-signal-name { color:var(--caution); }
+  .hero-signal-badge { font-size:0.6rem; letter-spacing:0.08em; text-transform:uppercase; font-weight:600; padding:3px 8px; border-radius:20px; }
+  .pos .hero-signal-badge { background:rgba(45,90,61,0.12); color:var(--helpful); }
+  .neg .hero-signal-badge { background:rgba(107,40,40,0.1); color:var(--inhibits); }
+  .cau .hero-signal-badge { background:rgba(122,90,30,0.12); color:var(--caution); }
+
+  #explorer { padding:100px 56px; background:var(--navy); color:var(--cream); position:relative; overflow:hidden; }
+  #explorer::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 80% 20%,rgba(181,129,46,0.08) 0%,transparent 50%),radial-gradient(ellipse at 10% 80%,rgba(61,74,46,0.12) 0%,transparent 50%); pointer-events:none; }
+  .explorer-intro { text-align:center; max-width:580px; margin:0 auto 56px; position:relative; }
+  .section-eyebrow { font-size:0.62rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold-light); font-weight:500; margin-bottom:14px; display:flex; align-items:center; justify-content:center; gap:12px; }
+  .section-eyebrow::before,.section-eyebrow::after { content:''; width:20px; height:1px; background:var(--gold); display:block; }
+  .explorer-intro h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,3.5vw,3rem); margin-bottom:14px; line-height:1.12; font-weight:600; }
+  .explorer-intro p { color:rgba(247,245,240,0.6); font-size:0.95rem; }
+
+  .filter-bar { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:2px; padding:28px 32px; margin-bottom:44px; display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:22px; }
+  .filter-group label { display:block; font-size:0.62rem; letter-spacing:0.16em; text-transform:uppercase; color:rgba(247,245,240,0.45); margin-bottom:9px; font-weight:500; }
+  .filter-select { width:100%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:var(--cream); padding:10px 14px; border-radius:2px; font-size:0.875rem; font-family:'DM Sans',sans-serif; cursor:pointer; appearance:none; background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23B5812E' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; transition:border-color 0.2s; }
+  .filter-select:focus { outline:none; border-color:var(--gold); }
+  .filter-select option { background:var(--navy-light); }
+  .filter-btn { align-self:end; background:var(--gold); color:white; border:none; padding:11px 28px; font-family:'DM Sans',sans-serif; font-size:0.72rem; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; border-radius:2px; cursor:pointer; transition:all 0.2s; }
+  .filter-btn:hover { background:var(--gold-light); }
+
+  .results-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:20px; }
+  .result-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:2px; padding:28px; cursor:pointer; transition:all 0.3s; position:relative; overflow:hidden; }
+  .result-card::after { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--gold),var(--olive-mid)); transform:scaleX(0); transition:transform 0.35s; transform-origin:left; }
+  .result-card:hover { background:rgba(255,255,255,0.08); transform:translateY(-3px); box-shadow:0 16px 48px rgba(0,0,0,0.25); }
+  .result-card:hover::after { transform:scaleX(1); }
+  .card-domain { font-size:0.6rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold-light); font-weight:500; margin-bottom:10px; opacity:0.8; }
+  .card-title { font-family:'Cormorant Garamond',serif; font-size:1.3rem; margin-bottom:11px; line-height:1.2; font-weight:600; }
+  .card-summary { font-size:0.85rem; color:rgba(247,245,240,0.55); line-height:1.65; margin-bottom:20px; }
+  .card-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:20px; }
+  .tag { font-size:0.65rem; padding:3px 10px; border-radius:20px; background:rgba(255,255,255,0.06); color:rgba(247,245,240,0.5); border:1px solid rgba(255,255,255,0.1); }
+  .card-link { font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold-light); font-weight:500; display:flex; align-items:center; gap:7px; transition:gap 0.2s; }
+  .result-card:hover .card-link { gap:11px; }
+
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:1000; display:none; align-items:center; justify-content:center; padding:24px; backdrop-filter:blur(6px); }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--white); border-radius:3px; max-width:740px; width:100%; max-height:88vh; overflow-y:auto; position:relative; box-shadow:0 48px 100px rgba(0,0,0,0.4); animation:modalIn 0.3s cubic-bezier(.16,1,.3,1); border-top:2px solid var(--gold); }
+  @keyframes modalIn { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  .modal-header { position:sticky; top:0; background:var(--white); display:flex; justify-content:space-between; align-items:center; padding:18px 32px; z-index:10; border-bottom:1px solid var(--border); }
+  .modal-domain-badge { font-size:0.6rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); font-weight:600; background:rgba(181,129,46,0.1); padding:4px 10px; border-radius:20px; }
+  .modal-close-btn { background:none; border:1px solid var(--border); color:var(--text-muted); width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:0.9rem; display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+  .modal-close-btn:hover { background:var(--navy); color:white; border-color:var(--navy); }
+  .modal-body { padding:36px 40px 52px; }
+  .modal-title { font-family:'Cormorant Garamond',serif; font-size:2rem; color:var(--navy); line-height:1.12; margin-bottom:6px; font-weight:600; }
+  .modal-subtitle { color:var(--text-muted); font-size:0.9rem; margin-bottom:32px; }
+  .modal-section { margin-bottom:36px; }
+  .modal-section-title { font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-muted); font-weight:600; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; }
+  .modal-section p { font-size:0.9rem; line-height:1.8; color:var(--text-body); }
+
+  .hormone-grid { display:flex; flex-direction:column; gap:8px; }
+  .hormone-row { display:grid; grid-template-columns:28px 1fr auto; gap:14px; align-items:start; padding:14px 16px; border-radius:2px; border:1px solid var(--border-light); background:#FAFAF8; }
+  .hormone-icon-wrap { width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:50%; flex-shrink:0; margin-top:2px; }
+  .hormone-icon-wrap.pos { background:var(--helpful-bg); }
+  .hormone-icon-wrap.neg { background:var(--inhibits-bg); }
+  .hormone-icon-wrap.info { background:rgba(12,27,53,0.06); }
+  .hormone-icon-wrap.cau { background:var(--caution-bg); }
+  .hormone-name { font-weight:500; font-size:0.875rem; color:var(--navy); margin-bottom:4px; }
+  .hormone-desc { font-size:0.8rem; color:var(--text-muted); line-height:1.6; }
+  .hormone-signal { font-size:0.58rem; letter-spacing:0.1em; text-transform:uppercase; font-weight:700; padding:4px 9px; border-radius:20px; white-space:nowrap; margin-top:2px; align-self:start; }
+  .signal-supports { background:var(--helpful-bg); color:var(--helpful); }
+  .signal-inhibits { background:var(--inhibits-bg); color:var(--inhibits); }
+  .signal-neutral { background:rgba(12,27,53,0.06); color:var(--navy); }
+  .signal-caution { background:var(--caution-bg); color:var(--caution); }
+
+  .compound-legend { display:flex; gap:20px; flex-wrap:wrap; margin-bottom:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .legend-item { display:flex; align-items:center; gap:6px; font-size:0.72rem; color:var(--text-muted); }
+  .legend-dot { width:8px; height:8px; border-radius:50%; }
+  .compound-table { display:flex; flex-direction:column; border:1px solid var(--border); border-radius:3px; overflow:hidden; }
+  .compound-header { display:grid; grid-template-columns:1fr 110px 90px; background:var(--navy); color:rgba(247,245,240,0.6); padding:9px 16px; font-size:0.58rem; letter-spacing:0.14em; text-transform:uppercase; font-weight:600; }
+  .compound-header span:not(:first-child) { text-align:center; }
+  .compound-row { display:grid; grid-template-columns:1fr 110px 90px; background:var(--white); padding:14px 16px; border-top:1px solid var(--border-light); align-items:start; transition:background 0.15s; }
+  .compound-row:hover { background:#F5F3EE; }
+  .compound-info { padding-right:16px; }
+  .compound-name { font-weight:500; font-size:0.875rem; color:var(--dark); margin-bottom:4px; }
+  .compound-desc { font-size:0.78rem; color:var(--text-muted); line-height:1.55; }
+  .compound-effect,.compound-evidence { text-align:center; padding-top:2px; }
+  .effect-pill { display:inline-block; font-size:0.6rem; letter-spacing:0.05em; text-transform:uppercase; font-weight:700; padding:4px 10px; border-radius:20px; white-space:nowrap; line-height:1.4; }
+  .effect-beneficial { background:var(--helpful-bg); color:var(--helpful); }
+  .effect-caution { background:var(--caution-bg); color:var(--caution); }
+  .effect-harmful { background:var(--inhibits-bg); color:var(--inhibits); }
+  .effect-neutral { background:rgba(12,27,53,0.06); color:var(--navy); }
+  .evidence-dots { display:flex; gap:4px; justify-content:center; margin-top:4px; }
+  .evidence-dot { width:7px; height:7px; border-radius:50%; }
+  .dot-filled { background:var(--navy); }
+  .dot-empty { background:var(--border); }
+  .evidence-label { font-size:0.6rem; color:var(--text-muted); text-align:center; margin-top:3px; }
+
+  /* CITATIONS */
+  .citations-section { margin-top:32px; padding-top:24px; border-top:1px solid var(--border); }
+  .citations-title { font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-muted); font-weight:600; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+  .citations-list { display:flex; flex-direction:column; gap:8px; }
+  .citation-item { display:flex; gap:12px; align-items:baseline; }
+  .citation-num { font-size:0.7rem; color:var(--gold); font-weight:600; flex-shrink:0; width:16px; }
+  .citation-text { font-size:0.75rem; color:var(--text-muted); line-height:1.55; }
+  .citation-text a { color:var(--navy); text-decoration:none; border-bottom:1px solid var(--border); transition:all 0.2s; }
+  .citation-text a:hover { color:var(--gold); border-color:var(--gold); }
+  .citation-journal { font-style:italic; }
+
+  .modal-disclaimer { background:rgba(181,129,46,0.07); border-left:2px solid var(--gold); padding:14px 18px; margin-top:24px; font-size:0.78rem; color:var(--text-muted); line-height:1.65; }
+
+  .how-section { padding:100px 56px; background:var(--white); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .section-header { text-align:center; max-width:540px; margin:0 auto 64px; }
+  .section-header .section-eyebrow { color:var(--text-muted); }
+  .section-header h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(1.8rem,3vw,2.6rem); color:var(--navy); margin-bottom:12px; font-weight:600; }
+  .section-header p { color:var(--text-muted); font-size:0.9rem; }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:48px; }
+  .step { text-align:center; }
+  .step-num { width:48px; height:48px; border-radius:50%; border:1px solid var(--gold); color:var(--gold); font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:600; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; }
+  .step h3 { font-family:'Cormorant Garamond',serif; font-size:1.15rem; color:var(--navy); margin-bottom:10px; font-weight:600; }
+  .step p { font-size:0.85rem; color:var(--text-muted); line-height:1.75; }
+
+  .domains-section { padding:100px 56px; background:var(--cream); }
+  .domains-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:18px; margin-top:48px; }
+  .domain-card { border:1px solid var(--border); border-radius:2px; padding:28px; cursor:pointer; transition:all 0.25s; background:var(--white); text-decoration:none; color:inherit; display:block; box-shadow:0 2px 8px rgba(12,27,53,0.03); }
+  .domain-card:hover { border-color:var(--navy); box-shadow:0 8px 32px rgba(12,27,53,0.09); transform:translateY(-2px); }
+  .domain-icon-wrap { width:36px; height:36px; margin-bottom:18px; display:flex; align-items:center; justify-content:center; border-radius:2px; background:rgba(12,27,53,0.05); }
+  .domain-card h3 { font-family:'Cormorant Garamond',serif; font-size:1.15rem; color:var(--navy); margin-bottom:8px; font-weight:600; }
+  .domain-card p { font-size:0.8rem; color:var(--text-muted); line-height:1.65; }
+  .domain-count { font-size:0.6rem; color:var(--gold); font-weight:600; letter-spacing:0.1em; text-transform:uppercase; margin-top:14px; }
+
+  footer { background:#06101E; color:rgba(247,245,240,0.35); padding:52px 56px; text-align:center; font-size:0.78rem; line-height:1.9; }
+  .footer-logo { font-family:'Cormorant Garamond',serif; font-size:1.5rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:rgba(247,245,240,0.8); margin-bottom:4px; }
+  .footer-logo span { color:var(--gold); }
+  .footer-tagline { font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:rgba(247,245,240,0.25); margin-bottom:16px; }
+  .footer-links { display:flex; justify-content:center; gap:32px; margin:14px 0 20px; }
+  .footer-links a { color:rgba(247,245,240,0.3); text-decoration:none; transition:color 0.2s; font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; }
+  .footer-links a:hover { color:var(--gold); }
+
+  @media (max-width:768px) {
+    nav { padding:14px 20px; } .nav-links { display:none; }
+    .hero { grid-template-columns:1fr; padding:110px 20px 60px; } .hero-visual { display:none; }
+    #explorer,.how-section,.domains-section { padding:60px 20px; }
+    .filter-bar { grid-template-columns:1fr 1fr; padding:20px; }
+    .results-grid { grid-template-columns:1fr; }
+    .steps { grid-template-columns:1fr; gap:32px; }
+    .modal-body { padding:24px 20px 40px; }
+    .compound-header,.compound-row { grid-template-columns:1fr 90px 80px; }
+    footer { padding:40px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Lucid<span>.</span><span class="logo-sub">getlucid.ca</span></div>
+  <ul class="nav-links">
+    <li><a href="#explorer">Explore</a></li>
+    <li><a href="#domains">Topics</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#explorer" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div>
+    <div class="hero-eyebrow">Evidence-based health science for Canadians</div>
+    <h1>Your biology, <em>clearly</em> explained</h1>
+    <p class="hero-sub">Understand the hormones, mechanisms, and compounds behind your health goals. No jargon. No guesswork. No advice — just the science, made clear.</p>
+    <button class="btn-primary" onclick="document.getElementById('explorer').scrollIntoView({behavior:'smooth'})">Explore the Encyclopedia</button>
+    <p class="hero-disclaimer">This site provides educational health information only. Nothing here constitutes medical advice. Always consult a qualified healthcare provider for personal health decisions.</p>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card">
+      <div class="hero-card-label">Example · Male · 45 · Muscle &amp; Fitness</div>
+      <h3>Key hormones for muscle growth</h3>
+      <div class="hero-signal-row">
+        <div class="hero-signal pos"><span class="hero-signal-name">Testosterone</span><span class="hero-signal-badge">Supports</span></div>
+        <div class="hero-signal pos"><span class="hero-signal-name">Growth Hormone &amp; IGF-1</span><span class="hero-signal-badge">Supports</span></div>
+        <div class="hero-signal neg"><span class="hero-signal-name">Cortisol (chronic)</span><span class="hero-signal-badge">Inhibits</span></div>
+        <div class="hero-signal cau"><span class="hero-signal-name">Insulin (timing matters)</span><span class="hero-signal-badge">Context-dependent</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="explorer">
+  <div class="explorer-intro">
+    <div class="section-eyebrow">The Encyclopedia</div>
+    <h2>Find the science relevant to you</h2>
+    <p>Filter by your profile and goals to surface the biology that matters for your situation.</p>
+  </div>
+  <div class="filter-bar">
+    <div class="filter-group"><label>Biological Sex</label><select class="filter-select" id="f-sex"><option value="">All</option><option value="male">Male</option><option value="female">Female</option></select></div>
+    <div class="filter-group"><label>Age Range</label><select class="filter-select" id="f-age"><option value="">All Ages</option><option value="30s">30s</option><option value="40s">40s</option><option value="50s">50s</option><option value="60+">60+</option></select></div>
+    <div class="filter-group"><label>Goal / Topic</label><select class="filter-select" id="f-domain"><option value="">All Topics</option><option value="muscle">Muscle &amp; Fitness</option><option value="sleep">Sleep &amp; Recovery</option><option value="energy">Energy &amp; Focus</option><option value="weight">Weight Management</option><option value="libido">Libido &amp; Sexual Health</option><option value="mood">Mood &amp; Stress</option><option value="longevity">Longevity &amp; Aging</option></select></div>
+    <div class="filter-group"><label>&nbsp;</label><button class="filter-btn" onclick="filterArticles()">Explore →</button></div>
+  </div>
+  <div class="results-grid" id="results-grid"></div>
+</section>
+
+<section class="how-section" id="how">
+  <div class="section-header">
+    <div class="section-eyebrow">Our Approach</div>
+    <h2>Science-first. Jargon-free.</h2>
+    <p>We translate peer-reviewed research into plain language — with clear signals for what helps, what harms, and how strong the evidence actually is.</p>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><h3>Set your profile</h3><p>Select your age, sex, and the health goal you want to understand — muscle growth, better sleep, energy, and more.</p></div>
+    <div class="step"><div class="step-num">2</div><h3>See the biology</h3><p>Each article shows which hormones support or work against your goal, explained in plain language with no medical training required.</p></div>
+    <div class="step"><div class="step-num">3</div><h3>Read the evidence</h3><p>Compounds and lifestyle factors are rated by their effect and evidence strength — with links to the original peer-reviewed studies.</p></div>
+  </div>
+</section>
+
+<section class="domains-section" id="domains">
+  <div class="section-header">
+    <div class="section-eyebrow">Topics</div>
+    <h2>All areas we cover</h2>
+    <p>Click any topic to browse related articles.</p>
+  </div>
+  <div class="domains-grid">
+    <a class="domain-card" onclick="filterByDomain('muscle')"><div class="domain-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1B35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5a3.5 3.5 0 0 0 0 5l8 8a3.5 3.5 0 0 0 5-5l-8-8z"/><path d="M3 3l3.5 3.5M20.5 17.5 17 21"/></svg></div><h3>Muscle &amp; Fitness</h3><p>How muscles grow, the hormones that drive it, and what the research says about protein, recovery, and training.</p><div class="domain-count">6 articles</div></a>
+    <a class="domain-card" onclick="filterByDomain('sleep')"><div class="domain-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1B35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></div><h3>Sleep &amp; Recovery</h3><p>The body's internal clock, sleep hormones, and the science of why quality rest affects everything else.</p><div class="domain-count">5 articles</div></a>
+    <a class="domain-card" onclick="filterByDomain('energy')"><div class="domain-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1B35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><h3>Energy &amp; Focus</h3><p>How your cells produce energy, why it declines with age, and what influences mental and physical vitality.</p><div class="domain-count">5 articles</div></a>
+    <a class="domain-card" onclick="filterByDomain('weight')"><div class="domain-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1B35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 1 0 0 10A5 5 0 0 0 12 2z"/><path d="M3 21h18l-2-9H5z"/></svg></div><h3>Weight Management</h3><p>The hormones that regulate appetite, fat storage, and metabolism — and why they shift after 40.</p><div class="domain-count">5 articles</div></a>
+    <a class="domain-card" onclick="filterByDomain('libido')"><div class="domain-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1B35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><h3>Libido &amp; Sexual Health</h3><p>Sex hormones, desire, and the biological changes that happen in midlife for both men and women.</p><div class="domain-count">4 articles</div></a>
+    <a class="domain-card" onclick="filterByDomain('mood')"><div class="domain-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1B35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div><h3>Mood &amp; Stress</h3><p>How your body's stress system works, what chronic stress does to your brain, and the biology of resilience.</p><div class="domain-count">5 articles</div></a>
+    <a class="domain-card" onclick="filterByDomain('longevity')"><div class="domain-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0C1B35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><h3>Longevity &amp; Aging</h3><p>What science currently understands about why we age, and which factors influence how fast it happens.</p><div class="domain-count">5 articles</div></a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Lucid<span>.</span></div>
+  <div class="footer-tagline">getlucid.ca · Evidence-based health science for Canadians</div>
+  <div class="footer-links"><a href="#">About</a><a href="#">Disclaimer</a><a href="#">Privacy</a><a href="#">Contact</a></div>
+  <p>© 2025 Lucid Health Inc. · Based in Canada · For educational purposes only. Not medical advice.<br>Always consult a licensed healthcare provider before making health-related decisions.</p>
+</footer>
+
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <span class="modal-domain-badge" id="modal-domain-badge"></span>
+      <button class="modal-close-btn" onclick="closeModal(null,true)">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const ICONS = {
+  pos:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2D5A3D" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  neg:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B2828" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  info:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0C1B35" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  cau:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7A5A1E" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+};
+
+function evidenceDots(level){
+  const labels=['','Emerging','Moderate','Strong'];
+  let dots='';
+  for(let i=1;i<=3;i++) dots+=`<div class="evidence-dot ${i<=level?'dot-filled':'dot-empty'}"></div>`;
+  return `<div class="evidence-dots">${dots}</div><div class="evidence-label">${labels[level]}</div>`;
+}
+
+function citationsHTML(cites){
+  if(!cites||!cites.length) return '';
+  const items = cites.map((c,i)=>`
+    <div class="citation-item">
+      <span class="citation-num">${i+1}.</span>
+      <span class="citation-text">${c.authors} <span class="citation-journal">${c.journal}</span> (${c.year}). ${c.title}. <a href="${c.url}" target="_blank" rel="noopener noreferrer">View on PubMed →</a></span>
+    </div>
+  `).join('');
+  return `
+    <div class="citations-section">
+      <div class="citations-title">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Primary Sources — Peer-Reviewed Research
+      </div>
+      <div class="citations-list">${items}</div>
+    </div>
+  `;
+}
+
+const articles=[
+  {
+    id:1, domain:"muscle", domainLabel:"Muscle & Fitness",
+    sex:["male","female"], age:["30s","40s","50s","60+"],
+    title:"Muscle Protein Synthesis: How Muscles Actually Grow",
+    subtitle:"The cellular mechanisms behind muscle growth — and what drives or blocks them",
+    summary:"Muscle growth is a well-understood process of mechanical tension, cellular signalling, and protein turnover. Understanding the biology explains why certain strategies work and others don't.",
+    tags:["Muscle growth","Protein","Resistance training","Recovery"],
+    science:"When a muscle is put under load, tiny amounts of damage occur in the muscle fibres. This triggers a repair process where specialised stem cells — called satellite cells — wake up, multiply, and fuse to the damaged fibres, making them thicker and stronger. A key control switch for this whole process is a protein complex that acts like a green light for new protein construction inside the muscle. For this switch to work, two things need to be present: the right hormonal signals, and enough dietary protein — particularly an amino acid called leucine, which is found in high concentrations in meat, eggs, and dairy. Without sufficient protein, the hormonal signals have nothing to work with.",
+    hormones:[
+      {type:"pos",name:"Testosterone",signal:"Supports growth",desc:"Binds to receptors inside muscle cells and switches on the genes responsible for building new protein. Levels naturally decline about 1% per year after age 30, which is one reason building muscle becomes harder with age."},
+      {type:"pos",name:"Growth Hormone and IGF-1",signal:"Supports growth",desc:"Growth hormone is released mainly during deep sleep and triggers the liver to produce another hormone called IGF-1, which directly activates the muscle-building process. This is one reason poor sleep measurably impairs muscle growth."},
+      {type:"neg",name:"Cortisol (when chronically elevated)",signal:"Inhibits growth",desc:"Cortisol is the body's primary stress hormone. In small bursts it is useful — but when it stays high over time, it actively breaks down muscle tissue and blocks the muscle-building process. Managing recovery and stress matters as much as training itself."},
+      {type:"cau",name:"Insulin",signal:"Context-dependent",desc:"Insulin is released after eating and helps shuttle nutrients into muscle cells. Well-timed around exercise it supports recovery. But chronically high insulin — from poor diet — promotes fat storage rather than muscle growth."}
+    ],
+    compounds:[
+      {name:"Creatine Monohydrate",desc:"Increases the muscle's short-term energy stores, allowing harder training and faster recovery between sets. The most thoroughly researched sports supplement in existence — the evidence is consistent and strong.",effect:"beneficial",effectLabel:"Beneficial",evidence:3},
+      {name:"Protein — Whey or Casein",desc:"Whey protein is absorbed quickly, making it well-suited after training. Casein digests slowly and is useful before sleep, when growth hormone is active. The amino acid leucine is the key trigger — it tells your muscles that building materials have arrived.",effect:"beneficial",effectLabel:"Beneficial",evidence:3},
+      {name:"Ashwagandha",desc:"A plant extract that has been shown in clinical trials to reduce cortisol levels and modestly increase testosterone in people under stress. Several trials show improved strength gains when taken alongside a training programme.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"Beta-Alanine",desc:"A building block for a compound called carnosine, which helps buffer acid build-up in muscles during intense effort. May allow slightly longer or harder sets over time.",effect:"beneficial",effectLabel:"Mild benefit",evidence:2},
+      {name:"High Caffeine (more than 400mg per day)",desc:"Excessive caffeine chronically elevates cortisol and impairs sleep quality — both of which directly undermine muscle growth. A cup or two of coffee is fine; relying on high-dose stimulants throughout the day works against you.",effect:"harmful",effectLabel:"Counterproductive",evidence:2},
+      {name:"Regular Alcohol",desc:"Alcohol directly suppresses testosterone production and impairs the muscle-building process at a cellular level. Even moderate but regular drinking meaningfully blunts the results of training.",effect:"harmful",effectLabel:"Inhibits gains",evidence:3}
+    ],
+    citations:[
+      {authors:"Storer TW, et al.",journal:"Journal of Clinical Endocrinology & Metabolism",year:"2003",title:"Testosterone dose-dependently increases maximal voluntary strength and leg power, but does not affect fatigability or specific tension",url:"https://pubmed.ncbi.nlm.nih.gov/12970330/"},
+      {authors:"Kraemer WJ, Ratamess NA.",journal:"Sports Medicine",year:"2005",title:"Hormonal responses and adaptations to resistance exercise and training",url:"https://pubmed.ncbi.nlm.nih.gov/15831061/"},
+      {authors:"Rawson ES, Volek JS.",journal:"Journal of Strength and Conditioning Research",year:"2003",title:"Effects of creatine supplementation and resistance training on muscle strength and weightlifting performance",url:"https://pubmed.ncbi.nlm.nih.gov/14636102/"},
+      {authors:"Wankhede S, et al.",journal:"Journal of the International Society of Sports Nutrition",year:"2015",title:"Examining the effect of Withania somnifera supplementation on muscle strength and recovery",url:"https://pubmed.ncbi.nlm.nih.gov/26609282/"},
+      {authors:"Parr EB, et al.",journal:"PLOS ONE",year:"2014",title:"Alcohol ingestion impairs maximal post-exercise rates of myofibrillar protein synthesis following a single bout of concurrent training",url:"https://pubmed.ncbi.nlm.nih.gov/24533082/"}
+    ]
+  },
+  {
+    id:2, domain:"sleep", domainLabel:"Sleep & Recovery",
+    sex:["male","female"], age:["30s","40s","50s","60+"],
+    title:"The Body Clock: How Sleep Hormones Actually Work",
+    subtitle:"How light, temperature, and hormones govern your sleep-wake cycle",
+    summary:"Sleep is not simply an absence of activity — it is an active biological process governed by a precise hormonal system. Disrupting it has knock-on effects on nearly every other hormone in the body.",
+    tags:["Body clock","Melatonin","Deep sleep","Circadian rhythm"],
+    science:"Every cell in your body runs on a roughly 24-hour internal clock. The master timekeeper sits in a tiny region of the brain, which receives direct signals from the eyes about light levels. Morning light — particularly the blue wavelengths in natural daylight — suppresses melatonin and resets the clock for the day ahead. Evening light from screens and artificial lighting delays melatonin release, effectively pushing your body clock later and making it harder to fall asleep at a reasonable time. Separately, your core body temperature needs to drop by about one degree Celsius to initiate sleep — which is why a cool bedroom helps. About 70% of the day's growth hormone is released during the deepest phase of sleep, making quality sleep directly relevant to tissue repair, muscle growth, and body composition.",
+    hormones:[
+      {type:"pos",name:"Melatonin",signal:"Initiates sleep phase",desc:"Produced by the brain's pineal gland in response to darkness. Melatonin does not knock you out — it signals to your body that night has arrived, lowering core temperature and shifting your biology toward rest."},
+      {type:"info",name:"Morning Cortisol Rise",signal:"Natural wake signal",desc:"In a healthy sleep pattern, cortisol naturally rises in the 30–45 minutes after waking. This is a normal and useful signal that drives energy, mental alertness, and immune activity. Chronic stress disrupts this pattern."},
+      {type:"pos",name:"Growth Hormone",signal:"Released during deep sleep",desc:"Around 70% of the body's daily growth hormone output occurs during the deepest stage of sleep. Disrupted or insufficient sleep dramatically reduces this, impairing tissue repair and recovery."},
+      {type:"neg",name:"Adenosine (sleep pressure)",signal:"Builds during wakefulness",desc:"Adenosine is a chemical that accumulates in the brain the longer you stay awake, creating increasing pressure to sleep. Caffeine works by blocking adenosine — borrowing alertness from later. Sleep clears it."}
+    ],
+    compounds:[
+      {name:"Magnesium Glycinate",desc:"Magnesium is required for the production of melatonin and supports the brain's calming chemical pathways. The glycinate form is absorbed well and is gentle on digestion. A significant portion of adults are deficient without knowing it.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"L-Theanine",desc:"An amino acid found naturally in green tea. It increases calm, focused brain activity and reduces the time it takes to fall asleep — without causing drowsiness or next-day grogginess.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"Melatonin — low dose (0.3 to 1mg)",desc:"At low, physiologically appropriate doses, melatonin is useful for resetting the body clock — particularly after travel across time zones or shift work. It is not a sleeping pill. Higher doses are not more effective.",effect:"beneficial",effectLabel:"Beneficial",evidence:3},
+      {name:"Ashwagandha",desc:"Multiple clinical trials show ashwagandha improves sleep onset and quality, particularly in people whose sleep is disrupted by high stress and elevated evening cortisol.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"Melatonin — high dose (5mg or more)",desc:"Most commercial melatonin products contain 5–10mg, which is 10 to 20 times the amount your body naturally produces. Higher doses can cause morning grogginess and may reduce your body's own melatonin production over time.",effect:"caution",effectLabel:"Less is more",evidence:2},
+      {name:"Alcohol",desc:"Despite feeling sedating, alcohol disrupts the deeper, restorative stages of sleep and fragments the second half of the night. It is one of the most reliable ways to reduce sleep quality, even if it helps you fall asleep faster.",effect:"harmful",effectLabel:"Disrupts sleep quality",evidence:3}
+    ],
+    citations:[
+      {authors:"Leproult R, Van Cauter E.",journal:"Sleep",year:"2011",title:"Effect of 1 week of sleep restriction on testosterone levels in young healthy men",url:"https://pubmed.ncbi.nlm.nih.gov/21632481/"},
+      {authors:"Roehrs T, Roth T.",journal:"Sleep Medicine Clinics",year:"2008",title:"Caffeine: sleep and daytime sleepiness",url:"https://pubmed.ncbi.nlm.nih.gov/19122774/"},
+      {authors:"Ferracioli-Oda E, et al.",journal:"PLOS ONE",year:"2013",title:"Meta-analysis: melatonin for the treatment of primary sleep disorders",url:"https://pubmed.ncbi.nlm.nih.gov/23691095/"},
+      {authors:"Ebrahim IO, et al.",journal:"Alcoholism: Clinical and Experimental Research",year:"2013",title:"Alcohol and sleep I: effects on normal sleep",url:"https://pubmed.ncbi.nlm.nih.gov/23347102/"},
+      {authors:"Cheung V, et al.",journal:"Sleep",year:"2021",title:"The effect of sleep interventions on cortisol: a systematic review",url:"https://pubmed.ncbi.nlm.nih.gov/33624823/"}
+    ]
+  },
+  {
+    id:3, domain:"energy", domainLabel:"Energy & Focus",
+    sex:["male","female"], age:["40s","50s","60+"],
+    title:"Cellular Energy: Why Fatigue Gets Harder to Shake After 40",
+    subtitle:"Why the body's energy-producing machinery declines with age — and what influences it",
+    summary:"Fatigue is often a cellular problem before it becomes a felt experience. The tiny structures inside your cells that produce energy become less efficient with age — and several factors accelerate or slow that decline.",
+    tags:["Cellular energy","Mitochondria","Thyroid","Fatigue"],
+    science:"Every cell in your body contains hundreds of tiny structures called mitochondria — think of them as the cell's power plants. They convert food and oxygen into a form of energy the cell can actually use. The number and efficiency of these power plants declines with age, and a key reason is the drop in a helper molecule called NAD+ (nicotinamide adenine dinucleotide), which the mitochondria need to function. Levels of this molecule fall by roughly half between the ages of 40 and 60. New mitochondria are created through a process triggered mainly by exercise, caloric restriction, and cold exposure — meaning lifestyle directly influences your energy at a cellular level. A separate but important issue in midlife is insulin resistance, where cells struggle to take up glucose from the blood, leaving them chronically short of fuel.",
+    hormones:[
+      {type:"pos",name:"Thyroid Hormones",signal:"Controls metabolic rate",desc:"The thyroid gland produces hormones that directly regulate how fast your cells burn energy. An underactive thyroid — which is frequently missed on standard testing, particularly in women over 40 — can cause persistent fatigue, weight gain, brain fog, and cold intolerance."},
+      {type:"neg",name:"Cortisol (chronically elevated)",signal:"Impairs cellular energy",desc:"Short bursts of cortisol are energising. But when cortisol stays elevated over weeks and months — due to chronic stress, poor sleep, or overtraining — it impairs the mitochondria's ability to produce energy and contributes to the 'tired but wired' feeling."},
+      {type:"neg",name:"Insulin Resistance",signal:"Starves cells of fuel",desc:"When cells become resistant to insulin's signal, they cannot absorb glucose efficiently from the blood. Despite having plenty of energy available, the cells are effectively starved — producing fatigue, brain fog, and difficulty concentrating."},
+      {type:"pos",name:"Estrogen and Testosterone",signal:"Supports mitochondrial health",desc:"Both hormones have direct effects on mitochondrial function. Estrogen supports the creation of new mitochondria; testosterone improves their efficiency. The natural decline of both in midlife contributes to the energy changes many people notice after 40."}
+    ],
+    compounds:[
+      {name:"Caffeine — moderate use (under 200mg per day)",desc:"Caffeine blocks the brain chemical that builds up during wakefulness and makes you feel tired. At moderate amounts consumed before noon, it reliably improves focus and performance without meaningfully disrupting sleep.",effect:"beneficial",effectLabel:"Beneficial",evidence:3},
+      {name:"Caffeine combined with L-Theanine",desc:"L-Theanine smooths out the edges of caffeine — reducing jitteriness and anxiety while keeping the focus benefit. A ratio of roughly one part caffeine to two parts theanine is the most studied combination.",effect:"beneficial",effectLabel:"Beneficial",evidence:3},
+      {name:"CoQ10 (as Ubiquinol)",desc:"An essential component of the mitochondria's energy production process. Declines naturally with age and is significantly depleted by statin cholesterol medications. The ubiquinol form is better absorbed, especially in people over 40.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"Rhodiola Rosea",desc:"A plant extract with good evidence for reducing mental fatigue under stress. It activates a cellular energy sensor — the same one triggered by exercise — without the physical effort.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"NAD+ Precursors (NMN and NR)",desc:"These compounds help the body replenish NAD+. Clinical trials confirm they raise NAD+ levels in the blood. Whether this consistently translates into better energy or longer life is still being actively studied.",effect:"neutral",effectLabel:"Promising — early days",evidence:1},
+      {name:"Caffeine — high use (more than 400mg per day)",desc:"At high doses, caffeine raises cortisol, disrupts the deeper stages of sleep, and causes the receptors it acts on to become less sensitive over time — meaning you need more and more for the same effect, while baseline energy gets progressively worse.",effect:"harmful",effectLabel:"Backfires long-term",evidence:2}
+    ],
+    citations:[
+      {authors:"Ziegler DA, et al.",journal:"Nature Medicine",year:"2010",title:"Cognition in healthy aging is related to regional white matter integrity, but not cortical thickness",url:"https://pubmed.ncbi.nlm.nih.gov/20463378/"},
+      {authors:"Gomes AP, et al.",journal:"Cell Metabolism",year:"2013",title:"Declining NAD+ induces a pseudohypoxic state disrupting nuclear-mitochondrial communication during aging",url:"https://pubmed.ncbi.nlm.nih.gov/24360282/"},
+      {authors:"Cappelletti S, et al.",journal:"Current Neuropharmacology",year:"2015",title:"Caffeine: cognitive and physical performance enhancer or psychoactive drug?",url:"https://pubmed.ncbi.nlm.nih.gov/26092033/"},
+      {authors:"Mishra LC, et al.",journal:"Alternative Medicine Review",year:"2000",title:"Scientific basis for the therapeutic use of Withania somnifera (ashwagandha): a review",url:"https://pubmed.ncbi.nlm.nih.gov/10956379/"},
+      {authors:"Mortensen SA, et al.",journal:"Journal of the American College of Cardiology",year:"2014",title:"The effect of coenzyme Q10 on morbidity and mortality in chronic heart failure",url:"https://pubmed.ncbi.nlm.nih.gov/25282031/"}
+    ]
+  },
+  {
+    id:4, domain:"weight", domainLabel:"Weight Management",
+    sex:["male","female"], age:["40s","50s","60+"],
+    title:"Why Weight Changes After 40 — The Hormonal Picture",
+    subtitle:"The hormonal shifts that alter body composition in midlife, and what drives them",
+    summary:"Weight gain in middle age is often more hormonal than caloric. Understanding how insulin, appetite hormones, and sex hormones shift after 40 explains why the same habits that worked at 30 stop working.",
+    tags:["Insulin","Appetite hormones","Cortisol","Metabolism","Midlife"],
+    science:"The simple idea of 'eat less, move more' is accurate but incomplete — because hormonal context determines what your body actually does with the calories you consume. Insulin, the hormone released after eating, is the key traffic controller: it decides whether glucose goes to your muscles as fuel or gets stored as fat. When insulin stays high most of the day — due to frequent eating, high sugar intake, or poor sleep — the body defaults toward fat storage. In women, the transition toward menopause causes estrogen to decline, which shifts where the body stores fat: from the hips and thighs toward the abdomen. This change in body shape can happen even without any overall weight gain. Separately, a hormone called leptin — produced by fat cells to tell the brain to stop eating — can stop working properly when the brain stops responding to it, creating persistent hunger.",
+    hormones:[
+      {type:"neg",name:"Insulin (chronically elevated)",signal:"Drives fat storage",desc:"The body's primary fat-storage hormone. When insulin is frequently elevated — through constant snacking, high sugar intake, or poor sleep — the body is in a near-constant state of fat storage. Strongly influenced by what and when you eat."},
+      {type:"neg",name:"Leptin Resistance",signal:"Disrupts the fullness signal",desc:"Leptin is produced by fat cells and tells the brain to stop eating. In leptin resistance, the signal exists but the brain stops hearing it — creating persistent hunger even when the body has adequate energy stores."},
+      {type:"neg",name:"Estrogen (declining in perimenopause)",signal:"Shifts fat to the abdomen",desc:"As estrogen declines in the years before menopause, the body redistributes fat storage from the hips and thighs toward the abdomen. This is a direct hormonal effect — not simply a result of eating more."},
+      {type:"neg",name:"Cortisol (chronically elevated)",signal:"Promotes abdominal fat",desc:"The abdominal region has a high concentration of receptors for cortisol. When cortisol stays elevated due to chronic stress or poor sleep, it actively promotes fat accumulation around the middle."}
+    ],
+    compounds:[
+      {name:"Dietary Fibre (Psyllium Husk or Glucomannan)",desc:"Soluble fibre slows the absorption of food, blunts the post-meal rise in blood sugar, feeds beneficial gut bacteria, and physically increases feelings of fullness. Consistently one of the most evidence-backed tools for metabolic health.",effect:"beneficial",effectLabel:"Beneficial",evidence:3},
+      {name:"High Protein Intake",desc:"Protein requires more energy to digest than carbohydrates or fat. It preserves muscle during a calorie deficit, and strongly suppresses the hormone that makes you feel hungry. A high-protein diet works with your hormones, not against them.",effect:"beneficial",effectLabel:"Beneficial",evidence:3},
+      {name:"Berberine",desc:"A plant compound that improves how well cells respond to insulin and reduces the liver's tendency to produce excess glucose. Sometimes compared to the diabetes medication metformin, though the evidence base is smaller.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"Green Tea Extract",desc:"The active compounds in green tea modestly increase the rate at which the body burns fat and improve insulin sensitivity. The effect is real but small — meaningful as part of a broader approach.",effect:"beneficial",effectLabel:"Mild benefit",evidence:2},
+      {name:"Ultra-Processed Foods",desc:"Foods engineered for maximum palatability drive chronically elevated insulin, disrupt the brain's appetite signalling, and are specifically designed to override natural hunger signals. Their impact on metabolic hormones is consistently negative.",effect:"harmful",effectLabel:"Disrupts hormones",evidence:3},
+      {name:"Chronic Sleep Deprivation",desc:"Even a few nights of poor sleep measurably raises the hunger hormone and lowers the fullness hormone — creating a hormonal environment that produces genuine hunger and cravings, independent of actual energy needs.",effect:"harmful",effectLabel:"Inhibits fat loss",evidence:3}
+    ],
+    citations:[
+      {authors:"Taheri S, et al.",journal:"PLOS Medicine",year:"2004",title:"Short sleep duration is associated with reduced leptin, elevated ghrelin, and increased body mass index",url:"https://pubmed.ncbi.nlm.nih.gov/15602591/"},
+      {authors:"Saely CH, et al.",journal:"The Lancet",year:"2012",title:"Brown versus white adipose tissue: a mini-review",url:"https://pubmed.ncbi.nlm.nih.gov/21872379/"},
+      {authors:"Yin J, et al.",journal:"Metabolism",year:"2008",title:"Berberine improves glucose metabolism through induction of glycolysis",url:"https://pubmed.ncbi.nlm.nih.gov/18442638/"},
+      {authors:"Leidy HJ, et al.",journal:"The American Journal of Clinical Nutrition",year:"2015",title:"The role of protein in weight loss and maintenance",url:"https://pubmed.ncbi.nlm.nih.gov/25926512/"},
+      {authors:"Hall KD, et al.",journal:"Cell Metabolism",year:"2019",title:"Ultra-processed diets cause excess calorie intake and weight gain",url:"https://pubmed.ncbi.nlm.nih.gov/31105044/"}
+    ]
+  },
+  {
+    id:5, domain:"libido", domainLabel:"Libido & Sexual Health",
+    sex:["male","female"], age:["40s","50s","60+"],
+    title:"Sex Hormones in Midlife: The Biology of Desire",
+    subtitle:"How testosterone, estrogen, and brain chemistry govern libido — and how they shift with age",
+    summary:"Sexual desire involves a complex interplay of hormones, brain chemistry, vascular health, and psychological factors. Understanding the biology makes the changes that happen in midlife more predictable and less mysterious.",
+    tags:["Testosterone","Estrogen","Desire","Midlife","Men and women"],
+    science:"The production of sex hormones is controlled by a chain of signals starting in the brain: a region called the hypothalamus sends a signal to the pituitary gland at the base of the brain, which then sends signals to the gonads (testes or ovaries) to produce testosterone and estrogen. This whole chain is highly sensitive to stress — elevated cortisol directly suppresses the brain signals that drive hormone production, which is why chronic stress is one of the most reliable suppressors of libido in both sexes. In men, testosterone levels decline gradually from around age 30, dropping roughly 1–2% per year. In women, the transition toward menopause — which typically begins in the mid-40s — involves erratic hormone swings before a more significant drop. Physical arousal in both men and women depends on a signalling molecule called nitric oxide that relaxes blood vessels, meaning cardiovascular health is directly relevant to sexual function.",
+    hormones:[
+      {type:"pos",name:"Testosterone (in both men and women)",signal:"Primary driver of desire",desc:"Testosterone is the primary hormonal driver of libido in both sexes. Women need much smaller amounts than men, but the gradual decline in free testosterone that occurs in both sexes from the 40s onward has a real and measurable impact on desire."},
+      {type:"pos",name:"Estrogen (in women)",signal:"Supports physical comfort",desc:"Estrogen maintains the health and sensitivity of vaginal tissue. As estrogen declines approaching menopause, physical discomfort during intimacy becomes increasingly common. Estrogen also influences how sensitive the brain's reward circuits are."},
+      {type:"pos",name:"Dopamine",signal:"Drives desire and anticipation",desc:"Sexual desire is essentially a dopamine event — the brain's anticipation and reward chemical. Antidepressants that increase serotonin frequently reduce dopamine activity as a side effect, which is a well-documented cause of reduced libido."},
+      {type:"neg",name:"Cortisol (elevated)",signal:"Suppresses sex hormones",desc:"Elevated cortisol directly suppresses the brain signals that drive sex hormone production. It also diverts the body's resources toward perceived survival rather than reproduction. Chronic stress is one of the most underappreciated suppressors of libido."}
+    ],
+    compounds:[
+      {name:"Tongkat Ali",desc:"A plant extract from Southeast Asia with multiple clinical trials showing it increases the amount of free testosterone in the blood by reducing a binding protein that keeps testosterone inactive. Also shown to reduce cortisol in stressed individuals.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"Maca Root",desc:"A root vegetable from the Andes with evidence for improving sexual desire in both men and women — without measurable changes in hormone levels, suggesting it may work through direct brain pathways.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"L-Citrulline",desc:"An amino acid that the body converts into nitric oxide — the signalling molecule responsible for blood vessel relaxation and physical arousal in both sexes. Better absorbed than the more commonly known L-arginine.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"Zinc",desc:"An essential mineral required for testosterone production. Most relevant for people who are deficient — a common situation in vegetarians and people who exercise heavily.",effect:"beneficial",effectLabel:"Beneficial if deficient",evidence:2},
+      {name:"Commonly prescribed antidepressants",desc:"Sexual side effects — reduced desire, delayed or absent orgasm — are among the most common side effects of this widely prescribed class of medication. This is a well-documented effect worth discussing with your prescribing doctor.",effect:"caution",effectLabel:"Common side effect",evidence:3},
+      {name:"Regular Heavy Alcohol Use",desc:"Alcohol interferes with the nitric oxide signalling required for physical arousal and chronically suppresses testosterone production. Heavy alcohol use is a reliable inhibitor of sexual function in both men and women.",effect:"harmful",effectLabel:"Inhibits function",evidence:3}
+    ],
+    citations:[
+      {authors:"Travison TG, et al.",journal:"Journal of Clinical Endocrinology & Metabolism",year:"2007",title:"A population-level decline in serum testosterone levels in American men",url:"https://pubmed.ncbi.nlm.nih.gov/17062768/"},
+      {authors:"Bhasin S, et al.",journal:"New England Journal of Medicine",year:"2001",title:"Testosterone dose-response relationships in healthy young men",url:"https://pubmed.ncbi.nlm.nih.gov/11701999/"},
+      {authors:"Gonzales GF, et al.",journal:"Asian Journal of Andrology",year:"2002",title:"Effect of Lepidium meyenii (Maca) on sexual desire and its absent relationship with serum testosterone levels in adult healthy men",url:"https://pubmed.ncbi.nlm.nih.gov/11753476/"},
+      {authors:"Tambi MI, et al.",journal:"Asian Journal of Andrology",year:"2012",title:"Standardised water-soluble extract of Eurycoma longifolia (LJ100) on men's health",url:"https://pubmed.ncbi.nlm.nih.gov/21671978/"},
+      {authors:"Clayton AH, et al.",journal:"Journal of Clinical Psychiatry",year:"2002",title:"Prevalence of sexual dysfunction among newer antidepressants",url:"https://pubmed.ncbi.nlm.nih.gov/11939584/"}
+    ]
+  },
+  {
+    id:6, domain:"mood", domainLabel:"Mood & Stress",
+    sex:["male","female"], age:["30s","40s","50s","60+"],
+    title:"Your Stress System: How the Body Responds to Pressure",
+    subtitle:"How the brain and adrenal glands govern stress, mood, and resilience — and what happens when the system stays switched on",
+    summary:"Chronic stress is not just a feeling — it produces measurable biological changes. Understanding how the body's stress response works explains why prolonged pressure affects everything from sleep to body weight to mood.",
+    tags:["Cortisol","Stress response","Serotonin","Brain chemistry","Resilience"],
+    science:"When the brain perceives a threat or stressor, it triggers a cascade that ends with the adrenal glands releasing cortisol. In the short term this is useful — cortisol raises blood sugar for quick energy, sharpens focus, and suppresses non-urgent functions. In a healthy system, once the threat passes, cortisol levels drop and a feedback signal tells the brain to stand down. The problem with modern chronic stress is that this system stays switched on — and sustained high cortisol has damaging downstream effects. It reduces a protein called brain-derived neurotrophic factor, which is essentially a growth factor for brain cells. Lower levels are associated with depression, anxiety, and reduced ability to learn and adapt. Separately, around 90% of the body's serotonin — a key mood-regulating brain chemical — is produced in the gut, which is why gut health and diet have a genuine influence on mood.",
+    hormones:[
+      {type:"neg",name:"Cortisol (chronically elevated)",signal:"Damages mood and brain",desc:"When cortisol stays high over time, it reduces the brain's ability to grow new cells, promotes anxiety, disrupts sleep, suppresses the immune system, and lowers levels of the brain's own growth factor — impairing the ability to adapt and recover."},
+      {type:"pos",name:"Serotonin",signal:"Stabilises mood",desc:"A brain chemical involved in mood regulation, sleep onset, and gut function. It is made from an amino acid called tryptophan, found in protein-rich foods. About 90% of the body's serotonin is made in the gut."},
+      {type:"pos",name:"Dopamine",signal:"Drives motivation and reward",desc:"The brain's motivation and reward chemical. Burnout and the inability to feel pleasure or motivation often reflect a dysregulated dopamine system. Its production depends on adequate protein and certain vitamins from the diet."},
+      {type:"pos",name:"GABA",signal:"The brain's calming chemical",desc:"The main inhibitory chemical in the brain — it reduces the firing rate of neurons and produces a calming effect. Many of the body's natural relaxation responses work by increasing this chemical's activity."}
+    ],
+    compounds:[
+      {name:"Ashwagandha",desc:"The most clinically studied adaptogen — a plant extract that helps the body regulate its stress response. Multiple well-designed clinical trials show it reduces cortisol by around 20–30%, reduces anxiety scores, and improves the subjective experience of stress. Look for KSM-66 or Sensoril on the label.",effect:"beneficial",effectLabel:"Beneficial",evidence:3},
+      {name:"Magnesium (Glycinate or Threonate form)",desc:"Magnesium is required for the function of the brain's calming chemical pathways. A significant proportion of adults are deficient without knowing it, and deficiency is associated with increased anxiety and poor sleep.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"L-Theanine",desc:"An amino acid from green tea that increases calm, focused brain activity without causing drowsiness. It works in part by enhancing the brain's calming chemical activity. Well-established evidence for reducing stress and improving focus.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"Rhodiola Rosea",desc:"A plant extract with good evidence for reducing the experience of mental fatigue under acute stress. Particularly studied in demanding work settings. It modulates the stress hormone system without suppressing it entirely.",effect:"beneficial",effectLabel:"Beneficial",evidence:2},
+      {name:"Caffeine (excess, particularly in anxious people)",desc:"Caffeine directly activates the body's stress response and raises cortisol. In people who are already stressed or prone to anxiety, high caffeine intake reliably worsens anxiety, mood instability, and sleep.",effect:"caution",effectLabel:"Worsens anxiety",evidence:2},
+      {name:"Regular Alcohol Use",desc:"Alcohol disrupts both serotonin and the brain's calming chemical pathways. Despite its short-term anxiety-reducing effect, regular drinking measurably worsens baseline anxiety and depressive symptoms over time.",effect:"harmful",effectLabel:"Worsens mood long-term",evidence:3}
+    ],
+    citations:[
+      {authors:"Chandrasekhar K, et al.",journal:"Indian Journal of Psychological Medicine",year:"2012",title:"A prospective, randomized double-blind, placebo-controlled study of safety and efficacy of a high-concentration full-spectrum extract of ashwagandha root",url:"https://pubmed.ncbi.nlm.nih.gov/23439798/"},
+      {authors:"Bremner JD.",journal:"Dialogues in Clinical Neuroscience",year:"2006",title:"Traumatic stress: effects on the brain",url:"https://pubmed.ncbi.nlm.nih.gov/17290802/"},
+      {authors:"Hidese S, et al.",journal:"Nutrients",year:"2019",title:"Effects of L-theanine administration on stress-related symptoms and cognitive functions in healthy adults",url:"https://pubmed.ncbi.nlm.nih.gov/31560164/"},
+      {authors:"Darbinyan V, et al.",journal:"Phytomedicine",year:"2000",title:"Rhodiola rosea in stress-induced fatigue — a double blind crossover study of a standardized extract",url:"https://pubmed.ncbi.nlm.nih.gov/11081987/"},
+      {authors:"Sarris J, et al.",journal:"The Lancet Psychiatry",year:"2015",title:"Nutritional medicine as mainstream in psychiatry",url:"https://pubmed.ncbi.nlm.nih.gov/26360597/"}
+    ]
+  },
+  {
+    id:7, domain:"longevity", domainLabel:"Longevity & Aging",
+    sex:["male","female"], age:["40s","50s","60+"],
+    title:"The Biology of Aging: What Science Currently Understands",
+    subtitle:"Why we age at a cellular level — and which factors influence how fast it happens",
+    summary:"Aging is not a single event but a collection of converging changes at the cellular level. Scientists have now identified the key processes involved — and several of them are meaningfully influenced by lifestyle.",
+    tags:["Aging","Cell health","Inflammation","Longevity","Lifestyle"],
+    science:"Scientists have identified a set of overlapping processes that drive aging. These include: damage accumulating in the genetic material inside cells; the gradual shortening of protective caps on chromosomes called telomeres (think of them like the plastic tips on shoelaces — when they wear down, the chromosome becomes unstable); changes in how genes are switched on and off over time; and a phenomenon called cellular senescence, where damaged cells stop dividing but refuse to die. These so-called 'zombie cells' release inflammatory signals that damage surrounding tissue. One of the key tensions in longevity science is around cellular growth signalling: it drives muscle growth and repair, which is good — but when it stays constantly activated, it speeds up aging. Periodic fasting switches this off and activates a cellular housekeeping process where cells break down and recycle their own damaged components.",
+    hormones:[
+      {type:"neg",name:"Cellular Growth Signalling (when constantly activated)",signal:"Accelerates aging when always on",desc:"Essential for muscle repair and building, but when it stays switched on all the time — with no periods of fasting or caloric restriction — it accelerates cellular aging. Periodically switching it off through fasting activates the cell's own cleanup process."},
+      {type:"neg",name:"Insulin and Growth Factor Signalling (excess)",signal:"Associated with faster aging",desc:"In virtually every organism studied, reducing the chronic activation of insulin-like growth pathways extends lifespan. Caloric restriction and fasting extend life largely by reducing the constant stimulation of these pathways."},
+      {type:"pos",name:"DHEA (declines with age)",signal:"Precursor hormone",desc:"Produced by the adrenal glands, DHEA is a precursor hormone that the body uses to make testosterone and estrogen. It peaks in the mid-20s and falls by roughly 80% by age 70. Low levels are associated with higher rates of disease in long-term studies."},
+      {type:"pos",name:"Klotho (declines with age)",signal:"Anti-aging hormone",desc:"A hormone produced mainly in the kidneys that declines with age. Higher blood levels of klotho are consistently associated with better brain health, stronger cardiovascular function, and lower levels of whole-body inflammation."}
+    ],
+    compounds:[
+      {name:"Omega-3 Fatty Acids (EPA and DHA)",desc:"Found in oily fish and fish oil supplements. Strong and consistent evidence for reducing chronic inflammation, supporting the protective caps on chromosomes, and lowering cardiovascular risk. A combined dose of 2–4g of EPA and DHA per day is the range most studied.",effect:"beneficial",effectLabel:"Beneficial",evidence:3},
+      {name:"Intermittent Fasting (a lifestyle approach)",desc:"Restricting eating to a defined window of the day periodically switches off the growth pathways that accelerate aging, activates the cell's own housekeeping process, and improves insulin sensitivity. One of the best-supported longevity interventions currently available.",effect:"beneficial",effectLabel:"Beneficial",evidence:3},
+      {name:"NAD+ Precursors (NMN and NR)",desc:"These compounds help the body replenish NAD+, a molecule essential for cellular energy production that declines by roughly half between ages 40 and 60. Human trials confirm that taking them raises NAD+ levels in the blood. Whether this produces meaningful longevity benefits in people is still under active investigation.",effect:"neutral",effectLabel:"Promising — early days",evidence:1},
+      {name:"Spermidine",desc:"A naturally occurring compound found in wheat germ and aged cheeses that activates the cell's housekeeping process. Population studies show associations between higher intake and longer life. Controlled human trial evidence is still limited.",effect:"neutral",effectLabel:"Promising — early days",evidence:1},
+      {name:"Smoking",desc:"Accelerates the shortening of chromosome protective caps, drives whole-body inflammation, impairs cellular energy production, and increases the number of damaging zombie cells in tissue. One of the most potent known accelerators of biological aging.",effect:"harmful",effectLabel:"Accelerates aging",evidence:3},
+      {name:"Chronic Sedentary Behaviour",desc:"Being consistently inactive predicts faster biological aging, declining cellular energy capacity, and metabolic dysfunction — independently of body weight or diet. Two people with identical diets can age at different biological rates based on movement alone.",effect:"harmful",effectLabel:"Accelerates aging",evidence:3}
+    ],
+    citations:[
+      {authors:"López-Otín C, et al.",journal:"Cell",year:"2013",title:"The hallmarks of aging",url:"https://pubmed.ncbi.nlm.nih.gov/23746838/"},
+      {authors:"Verdin E.",journal:"Science",year:"2015",title:"NAD+ in aging, metabolism, and neurodegeneration",url:"https://pubmed.ncbi.nlm.nih.gov/26785480/"},
+      {authors:"Mattson MP, et al.",journal:"Nature Reviews Neuroscience",year:"2018",title:"Intermittent metabolic switching, neuroplasticity and brain health",url:"https://pubmed.ncbi.nlm.nih.gov/29321682/"},
+      {authors:"Farzaneh-Far R, et al.",journal:"JAMA",year:"2010",title:"Association of marine omega-3 fatty acid levels with telomeric aging in patients with coronary heart disease",url:"https://pubmed.ncbi.nlm.nih.gov/20085953/"},
+      {authors:"Tchkonia T, Kirkland JL.",journal:"Science",year:"2018",title:"Aging, cell senescence, and chronic disease: emerging therapeutic strategies",url:"https://pubmed.ncbi.nlm.nih.gov/30337459/"}
+    ]
+  }
+];
+
+function renderArticles(list){
+  const grid=document.getElementById('results-grid');
+  if(!list.length){grid.innerHTML='<p style="color:rgba(247,245,240,0.4);grid-column:1/-1;text-align:center;padding:48px 0;font-size:0.9rem;">No articles match your filters — try broadening your selection.</p>';return;}
+  grid.innerHTML=list.map(a=>`
+    <div class="result-card" onclick="openModal(${a.id})">
+      <div class="card-domain">${a.domainLabel}</div>
+      <div class="card-title">${a.title}</div>
+      <div class="card-summary">${a.summary}</div>
+      <div class="card-tags">${a.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <span class="card-link">Read the science <span>→</span></span>
+    </div>
+  `).join('');
+}
+
+function filterArticles(){
+  const sex=document.getElementById('f-sex').value;
+  const age=document.getElementById('f-age').value;
+  const domain=document.getElementById('f-domain').value;
+  const filtered=articles.filter(a=>{
+    if(sex&&!a.sex.includes(sex))return false;
+    if(age&&!a.age.includes(age))return false;
+    if(domain&&a.domain!==domain)return false;
+    return true;
+  });
+  renderArticles(filtered);
+  document.getElementById('explorer').scrollIntoView({behavior:'smooth'});
+}
+
+function filterByDomain(domain){
+  document.getElementById('f-domain').value=domain;
+  filterArticles();
+}
+
+function openModal(id){
+  const a=articles.find(x=>x.id===id);
+  if(!a)return;
+  document.getElementById('modal-domain-badge').textContent=a.domainLabel;
+
+  const hormonesHTML=a.hormones.map(h=>`
+    <div class="hormone-row">
+      <div class="hormone-icon-wrap ${h.type}">${ICONS[h.type]||ICONS.info}</div>
+      <div><div class="hormone-name">${h.name}</div><div class="hormone-desc">${h.desc}</div></div>
+      <span class="hormone-signal ${h.type==='pos'?'signal-supports':h.type==='neg'?'signal-inhibits':h.type==='cau'?'signal-caution':'signal-neutral'}">${h.signal}</span>
+    </div>
+  `).join('');
+
+  const compoundsHTML=a.compounds.map(c=>`
+    <div class="compound-row">
+      <div class="compound-info"><div class="compound-name">${c.name}</div><div class="compound-desc">${c.desc}</div></div>
+      <div class="compound-effect"><span class="effect-pill effect-${c.effect}">${c.effectLabel}</span></div>
+      <div class="compound-evidence">${evidenceDots(c.evidence)}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('modal-body').innerHTML=`
+    <div class="modal-title">${a.title}</div>
+    <div class="modal-subtitle">${a.subtitle}</div>
+    <div class="modal-section">
+      <div class="modal-section-title">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        The Biology — Plain Language
+      </div>
+      <p>${a.science}</p>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/></svg>
+        Key Hormones &amp; What They Do
+      </div>
+      <div class="hormone-grid">${hormonesHTML}</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Compounds &amp; Lifestyle Factors — What the Research Shows
+      </div>
+      <div class="compound-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--helpful)"></div>Beneficial</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--caution)"></div>Use with caution</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--inhibits)"></div>Harmful / inhibits</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--navy)"></div>Promising but early</div>
+      </div>
+      <div class="compound-table">
+        <div class="compound-header"><span>Compound or Lifestyle Factor</span><span>Effect</span><span>Evidence</span></div>
+        ${compoundsHTML}
+      </div>
+    </div>
+    ${citationsHTML(a.citations)}
+    <div class="modal-disclaimer">
+      <strong>Educational information only.</strong> This article describes scientific mechanisms and published research findings. It is not medical advice and is not a recommendation to take any supplement or make any lifestyle change. Evidence quality varies and individual responses differ significantly. Always consult a licensed healthcare provider before acting on any health information.
+    </div>
+  `;
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(event,force){
+  if(force||(event&&event.target===document.getElementById('modal-overlay'))){
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow='';
+  }
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal(null,true);});
+renderArticles(articles);
+</script>
+</body>
+</html>
